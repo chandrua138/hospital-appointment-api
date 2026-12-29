@@ -91,23 +91,25 @@ async function main() {
     );
   }
 
-  await setAppointmentStatus(appointment.id, 'completed');
-  console.log('Status updated to: completed');
+ // Mark the first appointment as completed
+await setAppointmentStatus(appointment.id, 'completed');
+console.log('Status updated to: completed');
 
-  const cancelled = await cancelAllPatientAppointments(patient.id);
-  console.log(
-    'Cancelled scheduled appointments:',
-    cancelled.count
-  );
+// Create another appointment for cancellation testing
+ await bookAppointment(
+  patient.id,
+  doctor.id,
+  new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
+  'Cancellation test'
+);
 
-  console.log('\n── Cleanup ───────────────────────────');
+// Cancel scheduled appointments
+const cancelled = await cancelAllPatientAppointments(patient.id);
 
-  await deleteAppointment(appointment.id);
-  await deletePatient(patient.id);
-
-  console.log('Test data cleaned up.');
-
-  await deleteDoctor(doctor.id);
+console.log(
+  'Cancelled scheduled appointments:',
+  cancelled.count
+);
 }
 
 main()

@@ -42,8 +42,13 @@ export async function deleteDoctor(id: bigint) {
     return await prisma.doctor.delete({
       where: { id }
     });
-  } catch (error: any) {
-    if (error.code === 'P2003') {
+  } catch (error: unknown) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2003'
+    ) {
       throw new Error(
         'Cannot delete a doctor who still has appointments.'
       );
